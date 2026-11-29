@@ -226,3 +226,34 @@ code carries the comments it does.
 4. **`policy_lr` was 5.0**, which drove the allocation to a corner of the
    simplex every week. Handed the *true* physics, that policy scored 0.78 where
    the same policy at 0.3 scores 0.94.
+
+### Sign reversals: the one detector that works, and how fast it fails
+
+Counting sign reversals in the attacker's weekly composition separates an open
+loop from a closed one cleanly — and then degrades sharply with observation
+noise, because noise manufactures reversals in a series that has none.
+
+| noise added to the weekly share | open-loop reversals | closed-loop reversals | AUC |
+| --- | --- | --- | --- |
+| none | 0.0 | 3.2 | **0.96** |
+| ±0.25 pp | 0.0 | 3.7 | 0.97 |
+| ±0.5 pp | 0.2 | 4.7 | 0.96 |
+| ±1 pp | 1.8 | 7.1 | 0.87 |
+| ±2 pp | 8.4 | 11.2 | 0.73 |
+| ±4 pp | 15.4 | 16.7 | 0.60 |
+
+"Zero reversals over 32 weeks" is therefore strong evidence of an open loop
+**conditional on the series being clean to about a percentage point**, and close
+to worthless otherwise. Note this is reversals in the *attacker's composition*,
+which works; reversals in the *residual* (D2 above, AUC 0.53) do not.
+
+### How much of the loop's gain survives destroying its error signal
+
+| measure | loop | signal scrambled | no loop | share of gain not needing the signal |
+| --- | --- | --- | --- | --- |
+| capability (end) | 0.825 | 0.806 | 0.649 | 89% |
+| intercept rate (last 3 wk) | 0.803 | 0.730 | 0.475 | 78% |
+
+Between a tenth and a fifth of the advantage is attributable to the nightly
+error signal. The remainder is knowing the functional form of your own
+engagements, plus deliberate trialling.

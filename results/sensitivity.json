@@ -1,0 +1,53 @@
+{
+  "signal_test": {
+    "A_delta_slope": -0.0018307454542394923,
+    "F_delta_slope": 0.000328228373005031,
+    "C_delta_slope": -0.0021589496090028775,
+    "auc_A_vs_C": 0.43833333333333335,
+    "auc_F_vs_C": 0.5238888888888888,
+    "auc_A_vs_F": 0.4494444444444444,
+    "A_rate_last": 0.8027810663764547,
+    "F_rate_last": 0.7295649322951322,
+    "C_rate_last": 0.47508148444728815,
+    "frac_gain_without_signal": 0.7765754425126228
+  },
+  "reversal_noise": [
+    {
+      "noise_sd": 0.0,
+      "open_loop_reversals": 0.0,
+      "closed_loop_reversals": 3.2333333333333334,
+      "auc": 0.9583333333333334
+    },
+    {
+      "noise_sd": 0.0025,
+      "open_loop_reversals": 0.0,
+      "closed_loop_reversals": 3.7,
+      "auc": 0.9666666666666667
+    },
+    {
+      "noise_sd": 0.005,
+      "open_loop_reversals": 0.2,
+      "closed_loop_reversals": 4.733333333333333,
+      "auc": 0.9575
+    },
+    {
+      "noise_sd": 0.01,
+      "open_loop_reversals": 1.8,
+      "closed_loop_reversals": 7.133333333333334,
+      "auc": 0.8705555555555555
+    },
+    {
+      "noise_sd": 0.02,
+      "open_loop_reversals": 8.383333333333333,
+      "closed_loop_reversals": 11.183333333333334,
+      "auc": 0.73125
+    },
+    {
+      "noise_sd": 0.04,
+      "open_loop_reversals": 15.433333333333334,
+      "closed_loop_reversals": 16.7,
+      "auc": 0.6015277777777778
+    }
+  ],
+  "seeds": 60
+}

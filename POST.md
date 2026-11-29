@@ -36,9 +36,10 @@ same mark, more often.
 
 **Finding 2. Every dynamic fingerprint I proposed is near chance.**
 
-Against a no-loop control: break magnitude 0.55. Oscillation count 0.53. Error
-correction 0.58. Shock recovery 0.54. The composition-adjusted residual break —
-my own method — 0.69.
+Against a no-loop control: break magnitude 0.55. Oscillation count in the
+residual 0.53. Error correction 0.58. Shock recovery 0.54. The
+composition-adjusted residual break — my own method — 0.69, and 0.44 on a
+second measurement with more seeds, which is to say chance.
 
 One statistic separates them cleanly: the capability *level*, AUC 0.99. That
 needs a counterfactual, not a time series. You cannot get it by staring at the
@@ -62,12 +63,26 @@ better than a coin. Give the same loop the functional form and it recovers the
 kill matrix to 0.023, extrapolates off its own history at 0.001 error, and runs
 at cosine 0.81, aligned in 100% of weeks.
 
-**Finding 4. The nightly error signal contributes about a tenth of it.**
+**Finding 4. The nightly error signal contributes a fifth of it at most.**
 
 Destroy it completely — feed the loop a random past night's outcomes, keep
-everything else — and it loses 1.9 of its 17.6-point advantage. Roughly 11%. The
-rest is structural knowledge of its own systems, plus trialling things on
-purpose.
+everything else — and most of its advantage survives. Measured on capability it
+loses 1.9 of 17.6 points (11%); measured on the final intercept rate, 22%. So
+somewhere between a tenth and a fifth. The rest is structural knowledge of its
+own systems, plus trialling things on purpose.
+
+**Finding 5, and this one is the opposite of a correction.** Counting sign
+reversals in the attacker's composition — the statistic I leaned on hardest —
+is the single best detector in the study, and it holds up. Open loop: 0.0
+reversals. Closed loop: 3.2. AUC 0.96.
+
+But it is exactly as fragile as I guessed in the caveat. Add observation noise
+to the weekly share and it decays fast: AUC 0.96 at ±0.5pp, 0.87 at ±1pp, 0.73
+at ±2pp, 0.60 at ±4pp — where noise alone manufactures 15 reversals in a series
+that truly has none. So "zero reversals over 32 weeks" is strong evidence of an
+open loop *if* the series is clean to about a point, and nearly worthless if it
+is not. My own smoothing was doing some of that work, and it is the one thing
+in the original post I would now put a number on rather than a hedge.
 
 **And one correction I owe.** My first version of this showed a beautiful
 detectable fingerprint. Then I checked the magnitudes: the exploration bonus was
