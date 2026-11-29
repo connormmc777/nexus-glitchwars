@@ -131,3 +131,98 @@ make the adjustment exact.
 ```bash
 .venv/bin/python -m nexus.experiment   # all arms over seeds, write results/
 ```
+
+## Results
+
+40 seeds per arm. `cap` is the intercept rate at a **fixed 50/50 composition**,
+so the attacker's mix is removed exactly rather than by regression.
+
+### Model class decides whether the loop is worth running
+
+Same error signal, same policy, same budget. Only what the defender is allowed
+to assume about its own physics differs.
+
+| defender | capability (end) | intercept (last 3 wk) |
+| --- | --- | --- |
+| frozen week-0 build, no loop | 0.649 | 0.475 |
+| frozen build + the week-24 funding step | 0.684 | 0.531 |
+| **black-box loop**, fitted to lane-level outcomes | **0.652** | 0.492 |
+| **structured loop**, 6 estimated kill probabilities | **0.825** | 0.801 |
+| true physics (oracle ceiling) | 0.834 | 0.825 |
+
+The black-box loop buys nothing over standing still. `python -m nexus.identify`
+shows why:
+
+| | black-box | structured |
+| --- | --- | --- |
+| effective rank of its own 9-channel history | **2 of 9** | 5 of 9 |
+| jet-rate error on the build it holds | 0.043 | 0.001 |
+| jet-rate error on the build it is considering | **0.344** | **0.001** |
+| gradient cosine vs truth | 0.221 | 0.814 |
+| weeks positively aligned | 59% | 100% |
+| kill matrix recovered (mean abs error) | — | 0.023 |
+
+A nightly error signal identifies the **direction** of improvement (the
+counterfactual sign was right in 13/13 checks for both) and not the
+**magnitude**. Acting confidently on a correct direction with a wrong magnitude
+finishes below never moving.
+
+### The week-24 turn is the funding step, not the learning
+
+| | loop + step (A) | NO loop + same step (D) |
+| --- | --- | --- |
+| break located within ±3 weeks of 24 | 0.30 | **0.53** |
+| capability slope, funded window | +0.13 pts/wk | +0.04 pts/wk |
+| AUC, A vs D on that slope | — | **0.55** (chance) |
+
+A non-learner that simply gets richer reproduces the signature more reliably
+than the learner does.
+
+### Detector power against a no-loop control
+
+| detector | AUC (best sign) | prior sign wrong? |
+| --- | --- | --- |
+| D0 capability **level** at end | **0.99** | |
+| D1 composition-adjusted residual break | 0.69 | |
+| D0 capability break magnitude | 0.55 | yes |
+| D1 break F-statistic | 0.55 | |
+| D5 tradeoff coupling | 0.59 | |
+| D3 error correction | 0.58 | yes |
+| D4 shock recovery | 0.54 | yes |
+| D2 sign reversals in the residual | 0.53 | |
+
+Only the **level** separates a loop from no loop, and a level requires a
+counterfactual rather than a time series. Every trend, break, oscillation and
+shock-response statistic is at or near chance — including the
+composition-adjusted residual break, which is the method the original claim
+rests on.
+
+### The error signal contributes about a tenth of the gain
+
+Destroy it (feed the loop a random past night's outcomes, change nothing else)
+and capability falls from 0.825 to 0.806, against a no-loop baseline of 0.649 —
+**1.9 of 17.6 points, about 11%.** The rest is structural knowledge plus
+deliberate trialling.
+
+## Corrections made along the way
+
+Each of these invalidated a previous version's headline, and each is why the
+code carries the comments it does.
+
+1. **Instantaneous retooling** stepped the realised jet share directly, crashing
+   the intercept rate 30 points in one week and planting a spurious residual
+   break at week 8. Real plant converts at a rate; now the decision is quarterly
+   and the conversion is slewed.
+2. **The loop was cosmetic.** The exploration bonus was **103× the model
+   gradient**, so the error signal contributed ~1% of the policy update. At zero
+   exploration the learning arm scored identically to the no-loop arm (0.609 vs
+   0.609). The original "detectable fingerprint" was the fingerprint of
+   exploration.
+3. **The economy had nothing to adapt to.** Staleness cost was 0.015 against a
+   24-point exogenous decline, because inflated gun throughput saturated the
+   per-drone engagement cap and made the expensive system the best marginal buy
+   at every composition. Rebuilt with real specialisation: the week-0 optimum is
+   67% guns forward, the end-game optimum is 59% SAM plus 38% interceptor drones.
+4. **`policy_lr` was 5.0**, which drove the allocation to a corner of the
+   simplex every week. Handed the *true* physics, that policy scored 0.78 where
+   the same policy at 0.3 scores 0.94.
