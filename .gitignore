@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# build output from a superseded data run; rebuild with make_artifact_data.py
+nexus_glitchwars.html

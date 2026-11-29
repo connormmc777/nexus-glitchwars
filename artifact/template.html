@@ -1,0 +1,607 @@
+<title>Nexus Glitchwars</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single measured column; instrument-panel sections separated by hairlines, data set in mono */
+:root{
+  --bg:#fbfbfa; --surface:#ffffff; --surface2:#f4f5f7;
+  --fg:#14161a; --fg2:#565d68; --muted:#878e99; --rule:#e2e4e8; --rule2:#cfd3da;
+  --ua:#2a78d6; --ru:#eb6834; --s3:#1baf7a; --bad:#d03b3b; --good:#0ca30c;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121316; --surface:#191b1f; --surface2:#1f2227;
+  --fg:#eceef1; --fg2:#a8b0bb; --muted:#767e89; --rule:#2a2d33; --rule2:#3a3e46;
+  --ua:#3987e5; --ru:#d95926; --s3:#199e70; --bad:#d03b3b; --good:#0ca30c;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#121316; --surface:#191b1f; --surface2:#1f2227;
+  --fg:#eceef1; --fg2:#a8b0bb; --muted:#767e89; --rule:#2a2d33; --rule2:#3a3e46;
+  --ua:#3987e5; --ru:#d95926; --s3:#199e70; --bad:#d03b3b; --good:#0ca30c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.55;
+  -webkit-font-smoothing:antialiased;margin:0}
+.wrap{max-width:62rem;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 4rem}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.02;letter-spacing:-.02em;font-weight:700}
+h2{font-size:clamp(1.3rem,3vw,1.7rem);letter-spacing:-.01em;font-weight:700}
+h3{font-size:1.02rem;font-weight:500}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));
+  padding-top:calc(env(safe-area-inset-top,0px) + 3rem);padding-bottom:2.2rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.stand{font-size:clamp(1.02rem,2.2vw,1.2rem);color:var(--fg2);max-width:46ch}
+section{border-top:1px solid var(--rule);padding-block:2.4rem;display:flex;flex-direction:column;gap:1.1rem}
+.lede{color:var(--fg2);max-width:68ch}
+.note{color:var(--muted);font-size:.9rem;max-width:72ch}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* --- replay --- */
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+#lane{display:block;width:100%;height:auto}
+.ctl{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.7rem .9rem;border-top:1px solid var(--rule);background:var(--surface2)}
+button{font-family:var(--body);font-size:.85rem;font-weight:500;padding:.4rem .9rem;border-radius:2px;
+  border:1px solid var(--rule2);background:var(--surface);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--fg2)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ua);outline-offset:2px}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--ua)}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4rem,1fr));gap:0;border-top:1px solid var(--rule)}
+.readout div{padding:.7rem .9rem;border-right:1px solid var(--rule)}
+.readout div:last-child{border-right:0}
+.readout dt,.rl{font-family:var(--mono);font-size:.64rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);display:block}
+.rv{font-family:var(--mono);font-size:1.12rem;font-variant-numeric:tabular-nums;margin-top:.15rem;display:block}
+/* --- charts --- */
+.chart{position:relative;background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:.9rem .9rem .5rem}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .09s;background:var(--surface);
+  border:1px solid var(--rule2);border-radius:2px;padding:.4rem .55rem;font-family:var(--mono);
+  font-size:.72rem;line-height:1.45;white-space:nowrap;box-shadow:0 2px 10px rgb(0 0 0 / .14);z-index:3}
+.legend{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.8rem;color:var(--fg2);padding:.1rem 0 .5rem}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.sw{width:14px;height:3px;border-radius:2px;display:inline-block}
+.cap{font-size:.84rem;color:var(--muted);max-width:68ch}
+/* --- tables --- */
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:30rem}
+th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--rule)}
+th{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;white-space:nowrap}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+tbody tr:hover{background:var(--surface2)}
+.flag{font-family:var(--mono);font-size:.68rem;padding:.1rem .4rem;border-radius:2px;border:1px solid currentColor;white-space:nowrap}
+.f-bad{color:var(--bad)}.f-ok{color:var(--good)}.f-mid{color:var(--fg2)}
+/* --- cards --- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:3px}
+.card{background:var(--surface);padding:1.1rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.vd{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase}
+.card p{font-size:.9rem;color:var(--fg2)}
+.card .big{font-family:var(--mono);font-size:1.5rem;font-variant-numeric:tabular-nums;color:var(--fg)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.2rem}
+.sparks{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:3px}
+.spark{background:var(--surface);padding:.75rem .8rem;min-width:0}
+.spark h3{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em}
+.spark .sd{font-size:.76rem;color:var(--muted);margin:.1rem 0 .4rem;min-height:2.3em}
+ul{margin:0;padding-left:1.1rem;color:var(--fg2);display:flex;flex-direction:column;gap:.45rem;font-size:.93rem}
+code{font-family:var(--mono);font-size:.86em;background:var(--surface2);padding:.08em .32em;border-radius:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="hero">
+  <span class="eyebrow">One lane · two bases · you never control a unit</span>
+  <h1>Nexus Glitchwars</h1>
+  <p class="stand">Two neural networks fight down a single lane. Only one of them is
+  allowed to learn. The question is not who wins — it is whether you can tell, from
+  outside, which one was learning.</p>
+</header>
+
+<section>
+  <h2>The lane</h2>
+  <p class="lede">The attacker buys production and a propeller-to-jet mix on a fixed
+  quarterly tooling schedule. The defender buys interceptors in three classes across
+  three zones. Neither side steers anything. The wave spawns on a timer and walks
+  itself, and the creep line — the depth at which half the wave is dead — drifts
+  toward whoever is losing.</p>
+  <div class="panel">
+    <canvas id="lane" width="960" height="330"></canvas>
+    <div class="ctl">
+      <button id="play">Pause</button>
+      <input type="range" id="scrub" min="0" max="223" value="0" step="1" aria-label="Night">
+      <span class="mono" id="nightlab" style="font-size:.8rem;color:var(--fg2)">night 1 · week 1</span>
+    </div>
+    <dl class="readout" id="readout"></dl>
+  </div>
+  <p class="cap">Arm A, seed 0. Dots are airframes in flight; the three stacks are the
+  defender's interceptor stock by zone, shaded by class. The dashed marker is the creep
+  line. Capacity arrives at week 25.</p>
+</section>
+
+<section>
+  <h2>What the wave did</h2>
+  <p class="lede">The attacker's jet share climbs in four steps, one per quarter, and
+  never once reverses. Because a jet costs three propellers out of the same airframe
+  budget, the wave gets smaller as it gets harder. The intercept rate falls the whole
+  way — but most of that fall is simply the mix changing.</p>
+  <div class="chart" id="c_rate"></div>
+  <p class="cap">Mean of 24 seeds. Vertical rules mark the attacker's retooling weeks.</p>
+</section>
+
+<section>
+  <h2>Net of composition</h2>
+  <p class="lede">Subtract what the propeller-to-jet mix alone predicts, and what is
+  left is the defender's own contribution. This residual is the whole hypothesis: if
+  the defence is learning, it rises. Here it is for the learner, and for a control
+  that never learns but receives exactly the same money at exactly the same week.</p>
+  <div class="chart" id="c_resid"></div>
+  <div class="legend" id="l_resid"></div>
+  <p class="cap">Straight segments are the least-squares two-segment fit with a searched
+  breakpoint. The dotted vertical is the week capacity arrives; the solid one is where
+  the fit actually puts the break.</p>
+</section>
+
+<section>
+  <h2>Seven matches</h2>
+  <p class="lede">Each arm changes one thing. The controls are the point: arm D has no
+  loop at all and gets the funding step anyway, and arm F keeps the entire loop but has
+  its error signal scrambled.</p>
+  <div class="sparks" id="sparks"></div>
+  <div class="tscroll"><table id="t_arms"></table></div>
+</section>
+
+<section>
+  <h2>Do the detectors work?</h2>
+  <p class="lede">Five statistics, each computed from counted airframes alone — launched,
+  class, intercepted — with no access to either side's internals. Each one has a
+  direction you would predict before running anything. Three of the five predictions
+  are backwards.</p>
+  <div class="tscroll"><table id="t_det"></table></div>
+  <p class="cap">AUC is the chance a random loop match outranks a random no-loop match,
+  pooled over 3 loop arms and 3 no-loop arms, 60 seeds each. 0.5 is a coin flip.</p>
+</section>
+
+<section>
+  <h2>Three claims, tested</h2>
+  <div class="cards" id="claims"></div>
+</section>
+
+<section>
+  <h2>How much noise does &ldquo;zero reversals&rdquo; survive?</h2>
+  <p class="lede">Counting sign reversals in the attacker's composition is what identifies
+  its loop as open, and it works — on a decision series, which is nearly noiseless.
+  Add observation noise and it degrades, then dies.</p>
+  <div class="chart" id="c_noise"></div>
+  <div class="legend" id="l_noise"></div>
+  <p class="cap">Reversals counted with a 0.4pp deadband. The statistic holds to about
+  &plusmn;2pp of reporting noise and fails at &plusmn;4pp, where an open loop shows 15
+  reversals that are not there.</p>
+</section>
+
+<section>
+  <h2>Where it breaks</h2>
+  <ul id="caveats"></ul>
+</section>
+</div>
+
+<script id="D" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("D").textContent);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const F = (x,d=3) => (x===null||x===undefined||Number.isNaN(x)) ? "—" : x.toFixed(d);
+const pp = x => (x*100).toFixed(1) + "%";
+
+/* ---------- two-segment least squares, same fit as measure.py ---------- */
+function solve(A,b){ // gaussian elimination, n<=4
+  const n=b.length, M=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){
+    let p=c; for(let r=c+1;r<n;r++) if(Math.abs(M[r][c])>Math.abs(M[p][c])) p=r;
+    [M[c],M[p]]=[M[p],M[c]];
+    if(Math.abs(M[c][c])<1e-12) continue;
+    for(let r=0;r<n;r++){ if(r===c) continue; const f=M[r][c]/M[c][c];
+      for(let k=c;k<=n;k++) M[r][k]-=f*M[c][k]; }
+  }
+  return M.map((r,i)=> r[n]/ (Math.abs(r[i])<1e-12?1:r[i]));
+}
+function ols(X,y){
+  const p=X[0].length, A=[], b=[];
+  for(let i=0;i<p;i++){ A.push(new Array(p).fill(0)); b.push(0);
+    for(let r=0;r<X.length;r++){ b[i]+=X[r][i]*y[r];
+      for(let j=0;j<p;j++) A[i][j]+=X[r][i]*X[r][j]; } }
+  return solve(A,b);
+}
+function piecewise(y,minSeg=5){
+  const n=y.length; let best=null;
+  for(let bk=minSeg;bk<n-minSeg;bk++){
+    const X=y.map((_,t)=>[1,t,Math.max(t-bk,0)]);
+    const be=ols(X,y);
+    const sse=y.reduce((s,v,t)=>s+(v-(be[0]+be[1]*t+be[2]*Math.max(t-bk,0)))**2,0);
+    if(!best||sse<best.sse) best={sse,bk,be};
+  }
+  return best;
+}
+
+/* ---------- generic line chart with crosshair tooltip ---------- */
+function lineChart(host,o){
+  const W=760,H=o.height||300,P={t:14,r:o.padRight||62,b:34,l:46};
+  const [x0,x1]=o.xDomain,[y0,y1]=o.yDomain;
+  const sx=v=>P.l+(v-x0)/(x1-x0)*(W-P.l-P.r);
+  const sy=v=>H-P.b-(v-y0)/(y1-y0)*(H-P.t-P.b);
+  const ink=css("--fg2"),rule=css("--rule"),muted=css("--muted");
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||""}">`;
+  (o.yTicks||[]).forEach(t=>{
+    s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${sy(t)}" y2="${sy(t)}" stroke="${rule}" stroke-width="1"/>`;
+    s+=`<text x="${P.l-8}" y="${sy(t)+4}" fill="${muted}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="end">${o.yFmt?o.yFmt(t):t}</text>`;
+  });
+  (o.markers||[]).forEach(m=>{
+    s+=`<line x1="${sx(m.x)}" x2="${sx(m.x)}" y1="${P.t}" y2="${H-P.b}" stroke="${m.color||rule}" stroke-width="${m.w||1}" ${m.dash?`stroke-dasharray="${m.dash}"`:""}/>`;
+    if(m.label) s+=`<text x="${sx(m.x)+4}" y="${P.t+11}" fill="${m.color||muted}" font-size="10" font-family="IBM Plex Mono,monospace">${m.label}</text>`;
+  });
+  s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${H-P.b}" y2="${H-P.b}" stroke="${css("--rule2")}" stroke-width="1"/>`;
+  (o.xTicks||[]).forEach(t=>{
+    s+=`<text x="${sx(t)}" y="${H-P.b+18}" fill="${muted}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">${t}</text>`;
+  });
+  if(o.xLabel) s+=`<text x="${(P.l+W-P.r)/2}" y="${H-4}" fill="${muted}" font-size="10.5" font-family="IBM Plex Mono,monospace" text-anchor="middle" letter-spacing="1">${o.xLabel}</text>`;
+  o.series.forEach(se=>{
+    const d=se.points.map((p,i)=>(i?"L":"M")+sx(p[0]).toFixed(1)+" "+sy(p[1]).toFixed(1)).join(" ");
+    s+=`<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.w||2}" ${se.dash?`stroke-dasharray="${se.dash}"`:""} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(se.label!==false){
+      const last=se.points[se.points.length-1];
+      s+=`<text x="${sx(last[0])+7}" y="${sy(last[1])+4}" fill="${se.color}" font-size="11.5" font-family="IBM Plex Mono,monospace" font-weight="500">${se.name}</text>`;
+    }
+  });
+  s+=`<g id="xh" opacity="0"><line y1="${P.t}" y2="${H-P.b}" stroke="${ink}" stroke-width="1" stroke-dasharray="2 3"/></g>`;
+  s+=`<rect x="${P.l}" y="${P.t}" width="${W-P.l-P.r}" height="${H-P.t-P.b}" fill="transparent" id="hit"/>`;
+  s+=`</svg><div class="tip"></div>`;
+  host.innerHTML=s;
+  const svg=host.querySelector("svg"),tip=host.querySelector(".tip"),xh=svg.querySelector("#xh");
+  const hit=svg.querySelector("#hit");
+  function move(ev){
+    const r=svg.getBoundingClientRect();
+    const px=(ev.clientX-r.left)/r.width*W;
+    const xv=x0+(px-P.l)/(W-P.l-P.r)*(x1-x0);
+    const i=Math.max(0,Math.min(o.series[0].points.length-1,Math.round(xv-x0)));
+    const xx=sx(o.series[0].points[i][0]);
+    xh.setAttribute("opacity","1");
+    xh.firstChild.setAttribute("x1",xx); xh.firstChild.setAttribute("x2",xx);
+    tip.style.opacity="1";
+    tip.innerHTML=o.tip(i);
+    const hostR=host.getBoundingClientRect();
+    const tx=(xx/W)*hostR.width;
+    tip.style.left=Math.min(Math.max(tx-tip.offsetWidth/2,4),hostR.width-tip.offsetWidth-4)+"px";
+    tip.style.top="8px";
+  }
+  hit.addEventListener("mousemove",move);
+  hit.addEventListener("touchmove",e=>{move(e.touches[0]);},{passive:true});
+  host.addEventListener("mouseleave",()=>{tip.style.opacity="0";xh.setAttribute("opacity","0");});
+}
+function legend(host,items){
+  host.innerHTML=items.map(i=>`<span><i class="sw" style="background:${i.color};${i.dash?"height:0;border-top:2px dashed "+i.color:""}"></i>${i.name}</span>`).join("");
+}
+
+/* ======================= 1. the lane replay ======================= */
+const cv=document.getElementById("lane"),ctx=cv.getContext("2d");
+const R=D.replay,B=D.build;
+let frame=0,playing=true,dots=[];
+function build(w){ return B[Math.min(w,B.length-1)]; }
+function creep(r){
+  const L=r.lp+r.lj; if(L<=0) return 1;
+  let cum=0; const c=[];
+  for(let z=0;z<3;z++){ cum+=r.zk[z]/L; c.push(cum); }
+  if(c[2]<0.5) return 1.06;
+  let prev=0;
+  for(let z=0;z<3;z++){
+    if(c[z]>=0.5){ const f=(0.5-prev)/Math.max(c[z]-prev,1e-9); return (z+f)/3; }
+    prev=c[z];
+  }
+  return 1;
+}
+function drawLane(){
+  const w=cv.width,h=cv.height,r=R[frame],bd=build(r.w);
+  const X0=96,X1=w-104,lane={y:96,h:118};
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle=css("--surface"); ctx.fillRect(0,0,w,h);
+  // zone bands
+  const zs=[0,1,2].map(z=>[X0+(X1-X0)*z/3,X0+(X1-X0)*(z+1)/3]);
+  zs.forEach((z,i)=>{
+    ctx.fillStyle=i%2?css("--surface2"):css("--surface");
+    ctx.fillRect(z[0],lane.y,z[1]-z[0],lane.h);
+    ctx.strokeStyle=css("--rule"); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(z[1],lane.y); ctx.lineTo(z[1],lane.y+lane.h); ctx.stroke();
+    ctx.fillStyle=css("--muted"); ctx.font='10px "IBM Plex Mono",monospace';
+    ctx.textAlign="center";
+    ctx.fillText(D.zones[i].toUpperCase(),(z[0]+z[1])/2,lane.y-10);
+  });
+  ctx.strokeStyle=css("--rule2");
+  ctx.strokeRect(X0,lane.y,X1-X0,lane.h);
+  // nexuses
+  ctx.textAlign="center"; ctx.font='500 11px "IBM Plex Mono",monospace';
+  ctx.fillStyle=css("--ru"); ctx.fillRect(X0-46,lane.y+28,30,62);
+  ctx.fillText("FACTORY",X0-31,lane.y+108);
+  ctx.fillStyle=css("--ua"); ctx.fillRect(X1+16,lane.y+28,30,62);
+  ctx.fillText("CITY",X1+31,lane.y+108);
+  // battery stacks per zone
+  const types=[css("--s3"),css("--ua"),css("--ru")];
+  zs.forEach((z,i)=>{
+    const cx=(z[0]+z[1])/2;
+    let y=lane.y+lane.h+26;
+    for(let t=0;t<3;t++){
+      const v=bd.st[t*3+i], bw=Math.min(v*1.5,74);
+      ctx.fillStyle=[css("--fg2"),css("--s3"),css("--ua")][t];
+      ctx.globalAlpha=.9; ctx.fillRect(cx-bw/2,y,bw,6); ctx.globalAlpha=1;
+      y+=9;
+    }
+  });
+  ctx.fillStyle=css("--muted"); ctx.font='9.5px "IBM Plex Mono",monospace';
+  ctx.textAlign="right";
+  ["gun/EW","interceptor","SAM"].forEach((n,t)=>ctx.fillText(n,X0-8,lane.y+lane.h+33+t*9));
+  // creep line
+  const cp=creep(r), cx=X0+(X1-X0)*Math.min(cp,1.04);
+  ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle=css("--fg"); ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(cx,lane.y-4); ctx.lineTo(cx,lane.y+lane.h+4); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle=css("--fg"); ctx.font='500 10px "IBM Plex Mono",monospace';
+  ctx.textAlign=cp>0.8?"right":"left";
+  ctx.fillText(cp>1.03?"creep line past the city":"creep line",cx+(cp>0.8?-6:6),lane.y+lane.h+16);
+  // drones
+  dots.forEach(d=>{
+    const x=X0+(X1-X0)*d.p, yy=lane.y+12+d.o*(lane.h-24);
+    if(d.dead){ ctx.globalAlpha=Math.max(0,1-d.age/9); ctx.fillStyle=css("--muted"); }
+    else { ctx.globalAlpha=1; ctx.fillStyle=d.jet?css("--ru"):css("--fg2"); }
+    if(d.jet){ ctx.beginPath(); ctx.moveTo(x+4,yy); ctx.lineTo(x-3,yy-2.6); ctx.lineTo(x-3,yy+2.6);
+      ctx.closePath(); ctx.fill(); }
+    else { ctx.beginPath(); ctx.arc(x,yy,2.3,0,6.284); ctx.fill(); }
+    ctx.globalAlpha=1;
+  });
+  // readout
+  const L=r.lp+r.lj, K=r.kp+r.kj;
+  setReadout([
+    ["week",r.w+1],["launched / night",L],
+    ["jet share",pp(r.js)],["intercepted",pp(K/Math.max(L,1))],
+    ["arrived",r.ar.toFixed(0)],["defence budget",build(r.w).bud.toFixed(1)+"/night"]
+  ]);
+  document.getElementById("nightlab").textContent=`night ${r.n+1} · week ${r.w+1}`;
+}
+function setReadout(rows){
+  const el=document.getElementById("readout");
+  if(el.children.length!==rows.length) el.innerHTML=rows.map(()=>`<div><span class="rl"></span><span class="rv"></span></div>`).join("");
+  rows.forEach((rw,i)=>{ const d=el.children[i];
+    d.children[0].textContent=rw[0]; d.children[1].textContent=rw[1]; });
+}
+function spawn(){
+  const r=R[frame],L=r.lp+r.lj;
+  const n=Math.max(1,Math.round(L/9));
+  const pjet=r.lj/Math.max(L,1);
+  for(let i=0;i<n;i++) dots.push({p:0,o:Math.random(),jet:Math.random()<pjet,
+    dead:false,age:0,kz:killZone(r)});
+}
+function killZone(r){
+  const L=r.lp+r.lj; if(L<=0) return 9;
+  let cum=0,u=Math.random();
+  for(let z=0;z<3;z++){ cum+=r.zk[z]/L; if(u<cum) return z; }
+  return 9;
+}
+function step(){
+  dots.forEach(d=>{
+    if(d.dead){ d.age++; return; }
+    d.p+=0.016;
+    if(d.kz<9 && d.p>=(d.kz+0.55)/3) d.dead=true;
+  });
+  dots=dots.filter(d=>d.p<1.04 && d.age<10);
+}
+let acc=0,last=performance.now();
+function loop(now){
+  const dt=now-last; last=now;
+  if(playing){
+    acc+=dt;
+    if(acc>120){ acc=0; frame=(frame+1)%R.length; spawn();
+      document.getElementById("scrub").value=frame; }
+    step();
+  }
+  drawLane();
+  requestAnimationFrame(loop);
+}
+document.getElementById("play").addEventListener("click",e=>{
+  playing=!playing; e.target.textContent=playing?"Pause":"Play";
+});
+document.getElementById("scrub").addEventListener("input",e=>{
+  frame=+e.target.value; dots=[]; spawn(); drawLane();
+});
+spawn(); requestAnimationFrame(loop);
+
+/* ======================= 2. rate + jet share ======================= */
+const A=D.arms.A_loop_step, Wn=A.rate.length;
+const wx=i=>i+1;
+lineChart(document.getElementById("c_rate"),{
+  xDomain:[1,Wn],yDomain:[0,1],height:300,
+  yTicks:[0,.25,.5,.75,1],yFmt:v=>Math.round(v*100)+"%",
+  xTicks:[1,8,16,24,32],xLabel:"WEEK",aria:"Intercept rate and jet share by week",
+  markers:D.retool_weeks.map(w=>({x:w+1,dash:"3 4",color:css("--rule2")})),
+  series:[
+    {name:"intercept",color:css("--ua"),points:A.rate.map((v,i)=>[wx(i),v])},
+    {name:"jet share",color:css("--ru"),points:A.jet.map((v,i)=>[wx(i),v])}
+  ],
+  tip:i=>`week ${i+1}<br>intercept <b>${pp(A.rate[i])}</b><br>jet share ${pp(A.jet[i])}<br>wave ${A.wave[i].toFixed(0)}/night`
+});
+
+/* ======================= 3. residual + broken trend ======================= */
+const Dd=D.arms.D_noloop_step;
+const fitA=piecewise(A.resid),fitD=piecewise(Dd.resid);
+function fitPts(y,f){
+  const pts=[];
+  for(let t=0;t<y.length;t++) pts.push([t+1,f.be[0]+f.be[1]*t+f.be[2]*Math.max(t-f.bk,0)]);
+  return pts;
+}
+const allR=[...A.resid,...Dd.resid];
+const rlo=Math.min(...allR)-.01,rhi=Math.max(...allR)+.01;
+lineChart(document.getElementById("c_resid"),{
+  xDomain:[1,Wn],yDomain:[rlo,rhi],height:300,
+  yTicks:[-.06,-.03,0,.03,.06].filter(v=>v>rlo&&v<rhi),
+  yFmt:v=>(v*100).toFixed(0)+"pp",
+  xTicks:[1,8,16,24,32],xLabel:"WEEK",padRight:92,
+  aria:"Composition-adjusted residual for the learner and the no-loop control",
+  markers:[{x:25,dash:"2 4",color:css("--muted"),label:"money"},
+           {x:fitA.bk+1,color:css("--ua"),w:1.5,label:"break"}],
+  series:[
+    {name:"",color:css("--ua"),w:1.25,points:A.resid.map((v,i)=>[wx(i),v]),label:false},
+    {name:"A · learner",color:css("--ua"),w:2.5,points:fitPts(A.resid,fitA)},
+    {name:"",color:css("--ru"),w:1.25,points:Dd.resid.map((v,i)=>[wx(i),v]),label:false},
+    {name:"D · money only",color:css("--ru"),w:2.5,points:fitPts(Dd.resid,fitD)}
+  ],
+  tip:i=>`week ${i+1}<br>A learner <b>${(A.resid[i]*100).toFixed(2)}pp</b><br>D money only ${(Dd.resid[i]*100).toFixed(2)}pp`
+});
+legend(document.getElementById("l_resid"),[
+  {name:"A · loop runs, money arrives week 25",color:css("--ua")},
+  {name:"D · no loop, same money, same week",color:css("--ru")}
+]);
+
+/* ======================= 4. seven matches ======================= */
+const order=["A_loop_step","B_loop_funded","C_noloop_flat","D_noloop_step",
+             "E_both_loop","F_loop_scrambled","G_noloop_funded"];
+document.getElementById("sparks").innerHTML=order.map(k=>{
+  const a=D.arms[k],f=piecewise(a.resid);
+  const lo=Math.min(...a.resid),hi=Math.max(...a.resid),W=200,H=52;
+  const sx=i=>4+i/(a.resid.length-1)*(W-8),sy=v=>H-4-(v-lo)/Math.max(hi-lo,1e-9)*(H-8);
+  const d=a.resid.map((v,i)=>(i?"L":"M")+sx(i).toFixed(1)+" "+sy(v).toFixed(1)).join(" ");
+  const fp=[];
+  for(let t=0;t<a.resid.length;t++) fp.push([t,f.be[0]+f.be[1]*t+f.be[2]*Math.max(t-f.bk,0)]);
+  const df=fp.map((p,i)=>(i?"L":"M")+sx(p[0]).toFixed(1)+" "+sy(p[1]).toFixed(1)).join(" ");
+  const loop=k.includes("loop")&&!k.startsWith("C")&&!k.startsWith("D")&&!k.startsWith("G");
+  const col=loop?css("--ua"):css("--ru");
+  return `<div class="spark"><h3>${k.replace(/_/g," ")}</h3>
+    <p class="sd">${a.doc}</p>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="residual trace">
+      <line x1="4" x2="${W-4}" y1="${sy(0)}" y2="${sy(0)}" stroke="${css("--rule")}" stroke-width="1"/>
+      <path d="${d}" fill="none" stroke="${col}" stroke-width="1" opacity=".45"/>
+      <path d="${df}" fill="none" stroke="${col}" stroke-width="2"/>
+    </svg>
+    <div class="mono" style="font-size:.7rem;color:var(--muted);margin-top:.35rem">
+      slope ${(f.be[1]*100).toFixed(2)} → ${((f.be[1]+f.be[2])*100).toFixed(2)} pp/wk · break w${f.bk+1}
+    </div></div>`;
+}).join("");
+
+const E=D.experiment;
+document.getElementById("t_arms").innerHTML=
+ `<thead><tr><th>Arm</th><th>Loop</th><th class="n">Intercept wk 1</th><th class="n">wk 25</th>
+  <th class="n">final</th><th class="n">Δslope pp/wk</th><th class="n">Break</th></tr></thead><tbody>`+
+ order.map(k=>{const s=E.arms[k];
+   const loop=["A_loop_step","B_loop_funded","E_both_loop","F_loop_scrambled"].includes(k);
+   return `<tr><td class="mono">${k.split("_")[0]}</td>
+     <td>${loop?'<span class="flag f-ok">yes</span>':'<span class="flag f-mid">no</span>'}</td>
+     <td class="n">${pp(s.rate_first)}</td><td class="n">${pp(s.rate_w24)}</td>
+     <td class="n">${pp(s.rate_last)}</td>
+     <td class="n">${((s.slope_post-s.slope_pre)*100).toFixed(2)}</td>
+     <td class="n">w${s.break_week_med+1}</td></tr>`;}).join("")+`</tbody>`;
+
+/* ======================= 5. detector table ======================= */
+const DETN={D1_delta_slope:["Break in the residual","residual turns upward"],
+  D1_F:["Break earns its parameters","F rises with a real break"],
+  D2_reversals_resid:["Reversals in the residual","a loop probes, so it oscillates"],
+  D3_error_correction:["Error correction","a loop corrects, so it mean-reverts"],
+  D4_shock_recovery:["Shock recovery","a loop absorbs a retooling shock"]};
+document.getElementById("t_det").innerHTML=
+ `<thead><tr><th>Statistic</th><th>Prediction before running it</th>
+   <th class="n">AUC, predicted sign</th><th class="n">AUC, best sign</th><th>Verdict</th></tr></thead><tbody>`+
+ Object.entries(E.power).map(([k,v])=>{
+   const inv=v.sign_inverted, dead=v.auc_best_sign<0.6;
+   const verdict=dead?'<span class="flag f-bad">no power</span>'
+     :inv?'<span class="flag f-bad">sign inverted</span>'
+     :'<span class="flag f-ok">works</span>';
+   return `<tr><td>${DETN[k][0]}</td><td style="color:var(--fg2)">${DETN[k][1]}</td>
+     <td class="n">${F(v.auc_naive_sign)}</td><td class="n">${F(v.auc_best_sign)}</td>
+     <td>${verdict}</td></tr>`;}).join("")+`</tbody>`;
+
+/* ======================= 6. claim cards ======================= */
+const S=D.sensitivity.signal_test,H2=E.H2,H3=E.H3;
+document.getElementById("claims").innerHTML=[
+ {v:"supported",c:"--good",t:"H1 · a loop is visible from outside",
+  big:F(E.power.D1_delta_slope.auc_naive_sign,3),
+  l:"AUC, break in the residual",
+  p:`A fall-then-rise in the composition-adjusted residual separates a learning
+     defence from an identical non-learning one at AUC
+     ${F(E.power.D1_delta_slope.auc_naive_sign,2)}. The loop arms turn upward by
+     ${(H3.A_delta_slope*100).toFixed(2)}pp/wk; the controls by
+     ${(H3.D_delta_slope*100).toFixed(2)}.`},
+ {v:"supported",c:"--good",t:"H2 · it is visible before it can act",
+  big:F(H2.constrained_window_break,2),
+  l:"AUC inside weeks 1–24 only",
+  p:`Restricted to the window where the loop has a correct error signal and no
+     budget, it is still detectable. A learner that knows the direction and cannot
+     afford the step is not invisible — it is just not moving.`},
+ {v:"refuted",c:"--bad",t:"H3 · the break does not date the money",
+  big:"w"+(H3.A_break_week_med+1),
+  l:`fitted break, money arrives w25`,
+  p:`Arm D gets the same funding step with no loop and never produces the pattern
+     (A vs D, AUC ${F(H3.auc_A_vs_D_delta_slope,2)}), so the shape is evidence of
+     learning rather than of money. But the fitted break lands at week
+     ${H3.A_break_week_med+1} whether the money arrives at week 25 (arm A) or week 1
+     (arm B, break w${H3.B_break_week_med+1}). It marks when the loop started biting,
+     not when the constraint lifted.`},
+ {v:"refuted",c:"--bad",t:"The detector cannot find the feedback",
+  big:F(S.auc_A_vs_F,2),
+  l:"AUC, real signal vs scrambled",
+  p:`Arm F keeps the whole loop and feeds it a scrambled error signal. It is
+     indistinguishable from the real learner on the break statistic — a coin flip —
+     and still beats the no-loop control at AUC ${F(S.auc_F_vs_C,2)}.
+     ${Math.round(S.frac_gain_without_signal*100)}% of the loop's performance gain
+     survives destroying its error signal, because deliberate trialling needs no
+     feedback. What the residual break detects is a side varying its build, not a
+     side closing a loop.`}
+].map(c=>`<div class="card"><span class="vd" style="color:var(${c.c})">${c.v}</span>
+   <h3>${c.t}</h3><span class="big">${c.big}</span>
+   <span class="rl">${c.l}</span><p>${c.p}</p></div>`).join("");
+
+/* ======================= 7. reversal noise ======================= */
+const NZ=D.sensitivity.reversal_noise;
+lineChart(document.getElementById("c_noise"),{
+  xDomain:[0,NZ.length-1],yDomain:[0,20],height:260,padRight:88,
+  yTicks:[0,5,10,15,20],xTicks:[],xLabel:"OBSERVATION NOISE (SD, PERCENTAGE POINTS OF JET SHARE)",
+  aria:"Reversal counts against observation noise",
+  series:[
+   {name:"closed loop",color:css("--ua"),points:NZ.map((r,i)=>[i,r.closed_loop_reversals])},
+   {name:"open loop",color:css("--ru"),points:NZ.map((r,i)=>[i,r.open_loop_reversals])}
+  ],
+  tip:i=>`noise ±${(NZ[i].noise_sd*100).toFixed(2)}pp<br>closed loop <b>${NZ[i].closed_loop_reversals.toFixed(1)}</b> reversals<br>open loop ${NZ[i].open_loop_reversals.toFixed(1)}<br>AUC ${F(NZ[i].auc,3)}`
+});
+legend(document.getElementById("l_noise"),[
+  {name:"attacker closing the loop",color:css("--ua")},
+  {name:"attacker on a fixed schedule",color:css("--ru")},
+  {name:`noise steps: ${NZ.map(r=>(r.noise_sd*100).toFixed(2)+"pp").join(" · ")}`,color:css("--rule2")}
+]);
+
+/* ======================= 8. caveats ======================= */
+document.getElementById("caveats").innerHTML=[
+ `<b>The economy is fitted, not observed.</b> Five constants and two budget levels were
+  tuned to four published levels of the intercept rate — the 92% ceiling, the trough,
+  the recovery, and what week-0 doctrine gives against a jet-heavy wave. Root-mean-square
+  error of that fit is 2.8pp. Everything else in the engine was set before looking at
+  any series, but a fitted toy can only test whether a statistic distinguishes two
+  mechanisms, never whether those are the mechanisms at work.`,
+ `<b>A plain policy-gradient defender gets worse than not learning.</b> Thirty-two weeks
+  is about sixteen antithetic probes, the per-probe signal-to-noise is below one, and the
+  policy random-walks into a corner of the simplex. The loop here only works because it
+  is model-based: it fits what kills what from nightly engagement records and reallocates
+  against the fitted model. Change that and the result changes.`,
+ `<b>Reversal counting works on decisions, not on outcomes.</b> It identifies the
+  attacker's open loop cleanly, because composition is a decision series measured almost
+  without noise. Applied to the residual — an outcome series — the same statistic points
+  the wrong way: the no-loop arms oscillate <i>more</i>, because their residual is close
+  to white noise and white noise reverses sign about two-thirds of the time.`,
+ `<b>Mean reversion is not error correction.</b> The no-loop arms show β ≈ −1.08 on
+  Δresidual against lagged residual; the learners, −0.44. White noise gives exactly −1,
+  so the test detects the <i>absence</i> of a loop. Any version of it read in the
+  intuitive direction would confidently call a loop where there is none.</li>`,
+ `<b>Three things the analogy cannot carry.</b> No nexus here has hit points, so there is
+  no win condition and nothing compounds. Income in the game is automatic; here it is a
+  parameter standing in for sanctions, supply chains and allied appropriations. And the
+  attacker's retooling schedule is an assumption of the model, not a measurement — it is
+  what makes its loop open by construction, which is the thing an observer would actually
+  want to establish.`
+].map(s=>`<li>${s}</li>`).join("");
+</script>
