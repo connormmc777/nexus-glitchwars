@@ -196,14 +196,20 @@ def stage2(k, pool, n_seeds=N_SEEDS):
     funding step to unlock. Fitting the world so that a bad learner matches the
     data is exactly backwards -- the learner is what has to improve.
     """
+    # Hard barrier, not a soft penalty. A quadratic penalty here is too weak to
+    # hold: stage 2 walked the budget down to 3.41 to fit the published levels
+    # and took staleness to 0.072, under the 0.12 floor, because the level gain
+    # outweighed the penalty. A config below the floor is not a worse fit, it is
+    # a different experiment -- one where adapting barely pays -- so it is
+    # rejected outright.
+    g = structure(k)
+    if (g["staleness"] < MIN_STALENESS or g["headroom"] < MIN_HEADROOM
+            or g["saturation"] > E.MAX_ENG_PER_DRONE):
+        return np.inf, dict(rate_first=np.nan, rate_w24=np.nan, rate_last=np.nan)
     out = np.array(pool.map(_job, [(k, s) for s in range(n_seeds)]))
     m = out.mean(0)
     got = dict(rate_first=m[0], rate_w24=m[1], rate_last=m[2])
     loss = sum(WEIGHTS[t] * (got[t] - v) ** 2 for t, v in TARGETS.items())
-    g = structure(k)
-    loss += 6.0 * max(0.0, MIN_STALENESS - g["staleness"]) ** 2
-    loss += 6.0 * max(0.0, MIN_HEADROOM - g["headroom"]) ** 2
-    loss += 3.0 * max(0.0, g["saturation"] / E.MAX_ENG_PER_DRONE - 1.0) ** 2
     return loss, got
 
 

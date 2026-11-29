@@ -257,3 +257,24 @@ which works; reversals in the *residual* (D2 above, AUC 0.53) do not.
 Between a tenth and a fifth of the advantage is attributable to the nightly
 error signal. The remainder is knowing the functional form of your own
 engagements, plus deliberate trialling.
+
+## A tension worth stating
+
+Two things in this study pull against each other.
+
+The calibration requires that adapting pays (staleness ≥ 0.12 capability points)
+and that the budget binds (headroom ≥ 0.10). Separately, the published series
+wants a trough at 66% recovering to 69%.
+
+With a **competent** structured loop, those cannot both hold. Fitting the
+published trough drives the budget low enough that staleness falls to 0.072,
+under the floor — stage 2 found exactly that config, and the floor is now a hard
+barrier rather than a penalty so it is rejected. At the config that does satisfy
+the regime, the structured loop troughs at **0.80 against the observed 0.66**:
+it outperforms the real defence.
+
+The arms that trough near the observed 0.66 are the no-loop arms (0.61–0.62),
+and they do not recover. So the real trajectory sits between this engine's
+no-loop and competent-loop arms, and the engine cannot adjudicate which. Either
+the real system is not running a well-identified loop, or this lane is easier
+than the real one. Nothing here distinguishes those.

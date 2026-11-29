@@ -97,12 +97,20 @@ which way to go and almost nothing about how far, and a loop that takes a
 confident step on a correct direction with a wrong magnitude finishes below one
 that never moved.
 
-**Where this breaks.** It is a simulation, calibrated to levels I lifted from my
-own earlier post. Nine purchase channels and three zones is a toy next to real
-air defence. The ceiling is defined by my engine, so "near-optimal" means near
-optimal in my world. And the detector AUCs are measured against my simulated
-no-loop control — they say what is detectable in this world, not what is true
-over Ukraine.
+**Where this breaks, and the one that actually bites.** No arm in this study
+reproduces the real trajectory. The published series troughs at 66% and recovers
+to 69%. My competent structured loop troughs at 80% and ends at 80% — it
+outperforms the real defence. The arms that do trough near 66% are the no-loop
+ones, and they never recover. So the real series sits somewhere between my
+no-loop arms and my loop arms, and my engine cannot say which. Read that either
+way: the real system may not be running a well-identified loop, or my lane is
+simply easier than the sky over Kyiv. I cannot distinguish those with this.
+
+The rest of the usual: nine purchase channels and three zones is a toy next to
+real air defence, the ceiling is defined by my own engine so "near-optimal"
+means near-optimal in my world, and every detector AUC is measured against my
+simulated no-loop control. They say what is detectable in this world, not what
+is true over Ukraine.
 
 Code, calibration and every number above, reproducible:
 https://github.com/connormmc777/nexus-glitchwars
