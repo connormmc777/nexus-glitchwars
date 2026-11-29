@@ -2,11 +2,11 @@ I built the Nexus Wars map from my last post. One lane, two bases, you never con
 
 I could not. And I was wrong about why.
 
-The attacker is open loop by construction: its network takes two inputs, normalised time and a bias. No channel for last night's intercept rate, so it cannot react to one even in principle. The defender gets all three things I said a learner needs — nightly kills by zone and target type, a weekly reallocation, a cycle shorter than the game.
+The attacker is open loop by construction: its network takes two inputs, time and a bias. No channel for last night's intercept rate, so it cannot react to one even in principle. The defender gets all three things I said a learner needs: nightly kills by zone and target type, a weekly reallocation, a cycle shorter than the game.
 
-1. The week-24 turn is the money, not the learning. A defender with no loop at all, handed the same funding step, produces a detected break at week 24 in 53% of runs. The learner: 30%. The funded-window slopes are indistinguishable. A non-learner that simply gets richer makes the mark I read as a learner finally descending.
+1. The week-24 turn is the money, not the learning. A defender with no loop at all, handed the same funding step, produces a detected break at week 24 in 53% of runs. The learner: 30%. The funded-window slopes are indistinguishable. A non-learner that simply gets richer makes the mark I read as learning.
 
-2. Every dynamic fingerprint I proposed sits near chance. Break magnitude 0.55. Error correction 0.58. Shock recovery 0.54. My own composition-adjusted residual break: 0.69, and 0.44 on a second measurement. One statistic separates loop from no loop — the capability level, AUC 0.99. That needs a counterfactual, not a time series.
+2. Every dynamic fingerprint I proposed sits near chance. Break magnitude 0.55. Error correction 0.58. Shock recovery 0.54. My own composition-adjusted residual break: 0.69, then 0.44 on more seeds. One statistic separates loop from no loop — the capability level, AUC 0.99. That needs a counterfactual, not a time series.
 
 3. What makes a loop work is model class, not update latency. Same error signal, same policy, same budget. Capability at the end:
 
@@ -19,7 +19,7 @@ The black-box loop buys nothing over standing still. Its own allocation history 
 
 4. Zero sign reversals holds up. Best detector in the study: 0.0 reversals open loop, 3.2 closed, AUC 0.96. And as fragile as I guessed — 0.87 at a point of observation noise, 0.73 at two, 0.60 at four, where noise alone manufactures 15 reversals in a series that has none.
 
-One correction I owe. My first build showed a beautiful detectable fingerprint. Then I checked the magnitudes: the exploration bonus was 103x the model gradient, so the error signal was driving about 1% of the policy update. At zero exploration the learning arm tied the no-loop arm to three decimals. I had been measuring the fingerprint of trying things, not of feedback.
+One correction I owe. My first build showed a beautiful fingerprint. Then I checked magnitudes: the exploration bonus was 103x the model gradient, so the error signal drove about 1% of the policy update. At zero exploration the learning arm tied the no-loop arm to three decimals. I was measuring the fingerprint of trying things, not of feedback.
 
 The asymmetry is real. But it is not update latency, it is whether you know what your own systems do. A nightly loss function tells you which way to go and almost nothing about how far.
 
