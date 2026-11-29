@@ -25,7 +25,7 @@ The asymmetry is real. But it is not update latency, it is whether you know what
 
 The caveat that actually bites: no arm here reproduces the real trajectory. My competent loop troughs at 0.80 against the observed 0.66. So this says what is detectable in this world, not which world Ukraine is in.
 
-Code, calibration and every number:
+Code and every number:
 github.com/connormmc777/nexus-glitchwars
 
 #Ukraine #AirDefence #DroneWarfare #MachineLearning #OSINT
